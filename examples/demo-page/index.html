@@ -164,27 +164,33 @@
     <main>
       <section class="cart">
         <h1>Your basket</h1>
-        <div class="cart-item">
+        <div class="cart-item" data-price="7.50" data-qty="1">
           <div class="thumb"></div>
           <div class="name">Sourdough loaf</div>
           <div class="qty">
-            <button type="button">-</button>1<button type="button">+</button>
+            <button type="button" data-delta="-1">-</button
+            ><span class="count">1</span
+            ><button type="button" data-delta="1">+</button>
           </div>
           <div class="price">$7.50</div>
         </div>
-        <div class="cart-item">
+        <div class="cart-item" data-price="12.00" data-qty="2">
           <div class="thumb"></div>
           <div class="name">Cinnamon rolls, box of 6</div>
           <div class="qty">
-            <button type="button">-</button>2<button type="button">+</button>
+            <button type="button" data-delta="-1">-</button
+            ><span class="count">2</span
+            ><button type="button" data-delta="1">+</button>
           </div>
           <div class="price">$24.00</div>
         </div>
-        <div class="cart-item">
+        <div class="cart-item" data-price="4.80" data-qty="1">
           <div class="thumb"></div>
           <div class="name">Oat milk flat white</div>
           <div class="qty">
-            <button type="button">-</button>1<button type="button">+</button>
+            <button type="button" data-delta="-1">-</button
+            ><span class="count">1</span
+            ><button type="button" data-delta="1">+</button>
           </div>
           <div class="price">$4.80</div>
         </div>
@@ -198,12 +204,49 @@
       </section>
       <aside class="summary">
         <h2>Order summary</h2>
-        <div class="row"><span>Subtotal</span><span>$36.30</span></div>
+        <div class="row">
+          <span>Subtotal</span><span id="subtotal">$36.30</span>
+        </div>
         <div class="row"><span>Delivery</span><span>$3.00</span></div>
-        <div class="row total"><span>Total</span><span>$39.30</span></div>
+        <div class="row total">
+          <span>Total</span><span id="total">$39.30</span>
+        </div>
         <input class="promo" placeholder="Promo code" />
         <button class="btn-checkout" type="button">Checkout</button>
       </aside>
     </main>
+    <script>
+      const DELIVERY = 3;
+      const formatPrice = (value) => `$${value.toFixed(2)}`;
+
+      function renderTotals() {
+        let subtotal = 0;
+        for (const item of document.querySelectorAll(".cart-item")) {
+          const lineTotal = Number(item.dataset.price) * item.dataset.qty;
+          item.querySelector(".price").textContent = formatPrice(lineTotal);
+          subtotal += lineTotal;
+        }
+        document.getElementById("subtotal").textContent = formatPrice(subtotal);
+        document.getElementById("total").textContent = formatPrice(
+          subtotal + DELIVERY,
+        );
+      }
+
+      function changeQuantity(item, delta) {
+        const qty = Math.max(1, item.dataset.qty + delta);
+        item.dataset.qty = qty;
+        item.querySelector(".count").textContent = qty;
+        renderTotals();
+      }
+
+      document.querySelector(".cart").addEventListener("click", (event) => {
+        const button = event.target.closest("button[data-delta]");
+        if (!button) return;
+        changeQuantity(
+          button.closest(".cart-item"),
+          Number(button.dataset.delta),
+        );
+      });
+    </script>
   </body>
 </html>
