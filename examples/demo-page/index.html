@@ -222,7 +222,8 @@
       function renderTotals() {
         let subtotal = 0;
         for (const item of document.querySelectorAll(".cart-item")) {
-          const lineTotal = Number(item.dataset.price) * item.dataset.qty;
+          const lineTotal =
+            Number(item.dataset.price) * Number(item.dataset.qty);
           item.querySelector(".price").textContent = formatPrice(lineTotal);
           subtotal += lineTotal;
         }
@@ -233,7 +234,7 @@
       }
 
       function changeQuantity(item, delta) {
-        const qty = Math.max(1, item.dataset.qty + delta);
+        const qty = Math.max(1, Number(item.dataset.qty) + delta);
         item.dataset.qty = qty;
         item.querySelector(".count").textContent = qty;
         renderTotals();
